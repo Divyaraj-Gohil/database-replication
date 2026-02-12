@@ -1,0 +1,21 @@
+{
+  "name": "mysql-replication-demo",
+  "version": "1.0.0",
+  "description": "MySQL Replication Demo with Docker and Sequelize",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "keywords": [
+    "mysql",
+    "replication",
+    "sequelize",
+    "docker"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "sequelize": "^6.35.0",
+    "mysql2": "^3.6.5"
+  }
+}

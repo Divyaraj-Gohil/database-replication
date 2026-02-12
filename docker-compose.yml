@@ -1,0 +1,51 @@
+services:
+  mysql-primary:
+    image: mysql:8.0
+    container_name: mysql-primary
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: replication_demo
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql-primary-data:/var/lib/mysql
+      - ./mysql-primary.cnf:/etc/mysql/conf.d/replication.cnf:ro
+    command: --server-id=1 --log-bin=mysql-bin --binlog-format=ROW --gtid-mode=ON --enforce-gtid-consistency=ON
+    networks:
+      - replication-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mysql-replica:
+    image: mysql:8.0
+    container_name: mysql-replica
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: replication_demo
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-replica-data:/var/lib/mysql
+      - ./mysql-replica.cnf:/etc/mysql/conf.d/replication.cnf:ro
+    command: --server-id=2 --gtid-mode=ON --enforce-gtid-consistency=ON
+    depends_on:
+      mysql-primary:
+        condition: service_healthy
+    networks:
+      - replication-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  mysql-primary-data:
+  mysql-replica-data:
+
+networks:
+  replication-network:
+    driver: bridge
